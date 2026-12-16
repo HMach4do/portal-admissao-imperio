@@ -44,6 +44,11 @@ shutil.copy(root / 'leitura.js', public / 'leitura/analise.js')
 (public / '_headers').write_text("""/*
   X-Content-Type-Options: nosniff
   Referrer-Policy: same-origin
+  X-Frame-Options: DENY
+  Strict-Transport-Security: max-age=31536000; includeSubDomains
+  Permissions-Policy: camera=(self), microphone=(), geolocation=(), payment=()
+  Content-Security-Policy: frame-ancestors 'none'; base-uri 'self'; object-src 'none'; form-action 'self'
+  Cross-Origin-Opener-Policy: same-origin
   Cache-Control: no-cache
 /leitura/*
   Cache-Control: public, max-age=86400

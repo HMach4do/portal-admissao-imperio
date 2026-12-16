@@ -60,9 +60,10 @@ function intakeBucket(bucket){
  };
 }
 async function api(r,env,u,ctx){
+ if((u.pathname==='/api/email-domain'||u.pathname.startsWith('/api/cep/'))&&excedeuLimite(r))return json({error:'Muitas consultas. Aguarde um minuto.'},429);
  if(u.pathname==='/api/email-domain'&&r.method==='GET')return emailDomain(u.searchParams.get('dominio'));
  if(u.pathname.startsWith('/api/cep/')&&r.method==='GET')return postal(u.pathname.slice(9));
- if(!['GET','HEAD'].includes(r.method)&&r.headers.get('Origin')!==null&&r.headers.get('Origin')!==u.origin)return json({error:'Origem inválida.'},403);
+ if(!['GET','HEAD'].includes(r.method)){const o=r.headers.get('Origin');if(o!==u.origin&&!(o===null&&r.headers.get('Sec-Fetch-Site')==='same-origin'))return json({error:'Origem inválida.'},403)}
  const b=intakeBucket(armazenamento(env)),p=u.pathname;if(p.startsWith('/api/rh/')){const portao=await portaoRH(r,env,b,p.replace(/^\/api\/rh\/?/,'').split('/')[0]);return portao.resposta||handleRH(r,env,p,b,portao.email)}
  const convite=await conviteDoToken(b,tokenDoCookie(r));
  if(!convite)return json({error:'Abra o portal pelo link individual que o RH da Império enviou para você.'},401);
@@ -191,4 +192,20 @@ async function api(r,env,u,ctx){
  return json({},404);
 }
 const validKey=k=>/^(0[1-9]|1[0-9]|2[0-4])(-\d{2,6})?(-p\d{1,4})?$/.test(k);
-export default {async fetch(request,env,ctx){try{const u=new URL(request.url);if(u.pathname.startsWith('/api/'))return await api(request,env,u,ctx);const link=u.pathname.match(/^\/c\/([a-f0-9]{64})\/?$/);if(link)return await abrirConvite(env,link[1]);const path=u.pathname==='/administracao/'?'/administracao':u.pathname;const restricted=['/administracao','/rh.js','/admin.js'].includes(path);if(restricted&&modoAccess(env,request)&&!await identidadeRH(request,env))return new Response('Acesso restrito à equipe de RH autorizada.',{status:403,headers:{'Content-Type':'text/plain; charset=utf-8','Cache-Control':'private, no-store'}});const asset=ASSETS[path];if(!asset)return new Response('Página não encontrada',{status:404});return new Response((asset[0].startsWith('image/')||asset[0]==='application/octet-stream')?Uint8Array.from(atob(asset[1]),c=>c.charCodeAt(0)):asset[1],{headers:{'Content-Type':asset[0],'X-Content-Type-Options':'nosniff','Cache-Control':restricted?'private, no-store':'no-cache'}})}catch(e){return json({error:'Não foi possível concluir a operação. Atualize a página e tente novamente.'},500)}}};
+async function principal(request,env,ctx){try{const u=new URL(request.url);if(u.pathname.startsWith('/api/'))return await api(request,env,u,ctx);const link=u.pathname.match(/^\/c\/([a-f0-9]{64})\/?$/);if(link)return await abrirConvite(env,link[1]);const path=u.pathname==='/administracao/'?'/administracao':u.pathname;const restricted=['/administracao','/rh.js','/admin.js'].includes(path);if(restricted&&modoAccess(env,request)&&!await identidadeRH(request,env))return new Response('Acesso restrito à equipe de RH autorizada.',{status:403,headers:{'Content-Type':'text/plain; charset=utf-8','Cache-Control':'private, no-store'}});const asset=ASSETS[path];if(!asset)return new Response('Página não encontrada',{status:404});return new Response((asset[0].startsWith('image/')||asset[0]==='application/octet-stream')?Uint8Array.from(atob(asset[1]),c=>c.charCodeAt(0)):asset[1],{headers:{'Content-Type':asset[0],'X-Content-Type-Options':'nosniff','Cache-Control':restricted?'private, no-store':'no-cache'}})}catch(e){return json({error:'Não foi possível concluir a operação. Atualize a página e tente novamente.'},500)}}
+// Limite simples por IP para as consultas públicas (CEP e domínio de e-mail).
+const consultas=new Map();
+function excedeuLimite(r){
+ const ip=r.headers.get('CF-Connecting-IP')||'?',agora=Date.now(),reg=consultas.get(ip);
+ if(consultas.size>5000)consultas.clear();
+ if(!reg||agora-reg.inicio>60000){consultas.set(ip,{inicio:agora,n:1});return false}
+ return ++reg.n>30;
+}
+// Cabeçalhos de segurança em todas as respostas do Worker.
+const SEGURANCA={'X-Content-Type-Options':'nosniff','X-Frame-Options':'DENY','Referrer-Policy':'same-origin','Strict-Transport-Security':'max-age=31536000; includeSubDomains','Permissions-Policy':'camera=(self), microphone=(), geolocation=(), payment=()','Cross-Origin-Opener-Policy':'same-origin'};
+export default {async fetch(request,env,ctx){
+ const r=await principal(request,env,ctx),h=new Headers(r.headers);
+ for(const [k,v] of Object.entries(SEGURANCA))if(!h.has(k))h.set(k,v);
+ if(!h.has('Content-Security-Policy'))h.set('Content-Security-Policy',"frame-ancestors 'none'; base-uri 'self'; object-src 'none'; form-action 'self'");
+ return new Response(r.body,{status:r.status,statusText:r.statusText,headers:h});
+}};
