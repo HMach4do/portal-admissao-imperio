@@ -1,0 +1,38 @@
+# Configuração do Cloudflare Workers para o Portal de Admissão da Império.
+# Veja PUBLICAR.md para o passo a passo.
+name = "admissao-imperio"
+main = "dist/server/index.js"
+compatibility_date = "2026-12-01"
+workers_dev = true
+
+[build]
+command = "python3 scripts/build.py"
+
+[assets]
+directory = "dist/public"
+
+[[d1_databases]]
+binding = "DB"
+database_name = "admissao-imperio"
+database_id = "ef288317-d730-4ec8-a274-5a4bacf270fc"
+migrations_dir = "drizzle"
+
+# R2 desligado por enquanto: sem ele, os arquivos ficam guardados no banco D1 (veja armazenamento.js).
+# Para usar o R2 depois de ativá-lo no painel: rode "npx wrangler r2 bucket create admissao-imperio"
+# e tire o "#" das 3 linhas abaixo. Atenção: os arquivos já guardados no D1 não são copiados sozinhos para o R2.
+# [[r2_buckets]]
+# binding = "BUCKET"
+# bucket_name = "admissao-imperio"
+
+[vars]
+# E-mails do RH que podem abrir o painel, separados por vírgula.
+RH_EMAILS = "rh1@exemplo.com.br, rh2@exemplo.com.br"
+# Remetente dos e-mails (precisa ser de um domínio verificado no Resend). Deixe vazio para desligar os e-mails.
+MAIL_FROM = ""
+# Cloudflare Access: nome da equipe (ex.: imperio.cloudflareaccess.com) e o "Application Audience (AUD) Tag".
+ACCESS_TEAM_DOMAIN = ""
+ACCESS_AUD = ""
+
+# Segredos (não ficam neste arquivo). Cadastre com:
+#   npx wrangler secret put RESEND_API_KEY
+#   npx wrangler secret put GOOGLE_ROUTES_API_KEY
