@@ -1,73 +1,54 @@
-<div align="center">
+<p align="center">
+  <img src="docs/tela-inicial.png" alt="Tela inicial do Portal de Admissão" width="100%">
+</p>
 
-# 🗂️ Portal de Admissão
+<h1 align="center">Portal de Admissão</h1>
 
-**Admissão 100% digital: o candidato envia fichas e documentos pelo celular e o RH acompanha tudo num painel.**
+<p align="center">Admissão 100% digital: o candidato envia fichas e documentos pelo celular e o RH acompanha tudo num painel.</p>
 
-![JavaScript](https://img.shields.io/badge/JavaScript-F7DF1E?style=for-the-badge&logo=javascript&logoColor=black)
-![Cloudflare Workers](https://img.shields.io/badge/Cloudflare_Workers-F38020?style=for-the-badge&logo=cloudflare&logoColor=white)
-![Cloudflare D1](https://img.shields.io/badge/D1_(SQLite)-003B57?style=for-the-badge&logo=sqlite&logoColor=white)
-![Tesseract.js](https://img.shields.io/badge/OCR-Tesseract.js-5A29E4?style=for-the-badge)
+<p align="center">
+  <img src="https://img.shields.io/badge/JavaScript-323330?style=flat-square&logo=javascript&logoColor=white" alt="JavaScript">
+  <img src="https://img.shields.io/badge/Cloudflare_Workers-F38020?style=flat-square&logo=cloudflare&logoColor=white" alt="Cloudflare_Workers">
+  <img src="https://img.shields.io/badge/D1_SQLite-003B57?style=flat-square&logo=sqlite&logoColor=white" alt="D1_SQLite">
+  <img src="https://img.shields.io/badge/Tesseract.js-5A29E4?style=flat-square&logo=javascript&logoColor=white" alt="Tesseract.js">
+</p>
 
-![Status](https://img.shields.io/badge/status-em%20produção-2ea44f?style=flat-square)
+<p align="center">
+<a href="#sobre">Sobre</a> · <a href="#funcionalidades">Funcionalidades</a> · <a href="#tecnologias">Tecnologias</a> · <a href="#como-rodar">Como rodar</a>
+</p>
 
-</div>
+<br>
+## Sobre
 
-## 📑 Índice
-- [Problema](#-problema)
-- [Solução](#-solução)
-- [Funcionalidades](#-funcionalidades)
-- [Fluxo](#-fluxo)
-- [Arquitetura](#-arquitetura)
-- [Como rodar](#-como-rodar)
+Numa rede varejista com mais de 40 lojas, a admissão era feita com fichas em papel e documentos enviados por mensagens soltas. O portal substitui esse processo: cada candidato recebe um link individual, preenche as fichas e envia os documentos pelo celular. O RH acompanha tudo num painel restrito.
 
-## ❗ Problema
-Numa rede varejista com mais de 40 lojas, a admissão era feita com fichas em papel e documentos enviados por mensagens soltas. Isso gerava retrabalho, fotos ilegíveis e nenhuma visibilidade do andamento.
+## Funcionalidades
 
-## ✅ Solução
-Um portal web em que cada candidato recebe um link individual, preenche as fichas e envia os documentos pelo celular. O RH acompanha e baixa tudo num painel restrito.
+- Link individual por candidato, com token seguro que pode ser revogado
+- Fichas de admissão e de vale-transporte preenchidas online
+- Leitura de documentos por OCR no próprio navegador
+- Scanner pelo celular, com recorte e ajuste da foto
+- Painel do RH com login restrito
+- Proteção contra CSRF, cabeçalhos de segurança e limite de requisições
 
-## ✨ Funcionalidades
-- 🔗 **Link individual por candidato**, com token seguro que pode ser revogado
-- 📝 **Fichas online**: admissão e vale-transporte, com cálculo de rotas e prazos
-- 🔍 **OCR no navegador** (Tesseract.js + PDF.js): o documento é lido sem ir para terceiros
-- 📷 **Scanner pelo celular**, com recorte e ajuste da foto
-- 🧑‍💼 **Painel do RH** com login restrito
-- 🛡️ **Segurança**: cabeçalhos HTTP, proteção contra CSRF e limite de requisições
+## Tecnologias
 
-## 🔄 Fluxo
-```mermaid
-flowchart LR
-  RH[RH gera o link] --> C[Candidato abre no celular]
-  C --> F[Preenche as fichas]
-  C --> D[Fotografa os documentos]
-  D --> O[OCR no navegador]
-  F & O --> W[(Cloudflare Worker + D1)]
-  W --> P[Painel do RH]
-```
+- **Front-end:** HTML, CSS e JavaScript puro
+- **Back-end:** Cloudflare Workers
+- **Banco de dados:** Cloudflare D1 (SQLite)
+- **Documentos:** Tesseract.js e PDF.js
 
-## 🏗️ Arquitetura
-| Camada | Tecnologia | Arquivos |
-|---|---|---|
-| Front-end | HTML, CSS, JavaScript puro | `index.html`, `admin.html`, `style.css` |
-| Back-end | Cloudflare Workers | `server.js`, `rhserver.js`, `acesso.js` |
-| Banco | Cloudflare D1 (SQLite) | `drizzle/` (migrações) |
-| Documentos | Tesseract.js, PDF.js | `leitura.js`, `scanner.js` |
-| Build | Python | `scripts/` |
+## Como rodar
 
-## 🚀 Como rodar
 ```bash
 npm install
 npx wrangler dev
 ```
+
 O passo a passo de publicação está em [`PUBLICAR.md`](PUBLICAR.md).
 
-> ℹ️ Repositório de portfólio: não contém dados reais de candidatos nem credenciais.
+> Repositório de portfólio: não contém dados reais de candidatos nem credenciais.
 
----
+<br>
 
-<div align="center">
-
-Feito por **[Heleonora Machado](https://github.com/HMach4do)**
-
-</div>
+<p align="center"><sub>Desenvolvido por <a href="https://github.com/HMach4do">Heleonora Machado</a></sub></p>
