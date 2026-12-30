@@ -1,31 +1,73 @@
-# Portal de Admissão
+<div align="center">
 
-Portal web que digitaliza a admissão de novos colaboradores numa rede varejista com mais de 40 lojas. O candidato preenche as fichas e envia os documentos pelo celular, e o RH acompanha tudo num painel. Isso substitui papel, e-mail e WhatsApp.
+# 🗂️ Portal de Admissão
 
-## Problema
-A admissão era feita com fichas em papel e documentos mandados por mensagens soltas. Isso gerava retrabalho, documentos ilegíveis e pouca visibilidade do andamento.
+**Admissão 100% digital: o candidato envia fichas e documentos pelo celular e o RH acompanha tudo num painel.**
 
-## Funcionalidades
-- **Link individual por candidato**, gerado pelo RH (token seguro, que pode ser revogado)
-- **Fichas online**: ficha de admissão e de vale-transporte, com cálculo de rotas e prazos
-- **Leitura de documentos no navegador** com OCR (Tesseract.js) e PDF.js, sem enviar a imagem a terceiros
-- **Scanner pelo celular** com recorte e ajuste da foto do documento
-- **Painel do RH** com login restrito para acompanhar e baixar os processos
-- **Segurança**: cabeçalhos HTTP, proteção contra CSRF e limite de requisições
+![JavaScript](https://img.shields.io/badge/JavaScript-F7DF1E?style=for-the-badge&logo=javascript&logoColor=black)
+![Cloudflare Workers](https://img.shields.io/badge/Cloudflare_Workers-F38020?style=for-the-badge&logo=cloudflare&logoColor=white)
+![Cloudflare D1](https://img.shields.io/badge/D1_(SQLite)-003B57?style=for-the-badge&logo=sqlite&logoColor=white)
+![Tesseract.js](https://img.shields.io/badge/OCR-Tesseract.js-5A29E4?style=for-the-badge)
 
-## Arquitetura
-| Camada | Tecnologia |
-|---|---|
-| Front-end | HTML, CSS e JavaScript puros (`index.html`, `admin.html`) |
-| Back-end | Cloudflare Workers (`server.js`, `rhserver.js`, `acesso.js`) |
-| Banco de dados | Cloudflare D1 (SQLite), com migrações em `drizzle/` |
-| Build | Scripts Python em `scripts/` |
+![Status](https://img.shields.io/badge/status-em%20produção-2ea44f?style=flat-square)
 
-## Como rodar localmente
+</div>
+
+## 📑 Índice
+- [Problema](#-problema)
+- [Solução](#-solução)
+- [Funcionalidades](#-funcionalidades)
+- [Fluxo](#-fluxo)
+- [Arquitetura](#-arquitetura)
+- [Como rodar](#-como-rodar)
+
+## ❗ Problema
+Numa rede varejista com mais de 40 lojas, a admissão era feita com fichas em papel e documentos enviados por mensagens soltas. Isso gerava retrabalho, fotos ilegíveis e nenhuma visibilidade do andamento.
+
+## ✅ Solução
+Um portal web em que cada candidato recebe um link individual, preenche as fichas e envia os documentos pelo celular. O RH acompanha e baixa tudo num painel restrito.
+
+## ✨ Funcionalidades
+- 🔗 **Link individual por candidato**, com token seguro que pode ser revogado
+- 📝 **Fichas online**: admissão e vale-transporte, com cálculo de rotas e prazos
+- 🔍 **OCR no navegador** (Tesseract.js + PDF.js): o documento é lido sem ir para terceiros
+- 📷 **Scanner pelo celular**, com recorte e ajuste da foto
+- 🧑‍💼 **Painel do RH** com login restrito
+- 🛡️ **Segurança**: cabeçalhos HTTP, proteção contra CSRF e limite de requisições
+
+## 🔄 Fluxo
+```mermaid
+flowchart LR
+  RH[RH gera o link] --> C[Candidato abre no celular]
+  C --> F[Preenche as fichas]
+  C --> D[Fotografa os documentos]
+  D --> O[OCR no navegador]
+  F & O --> W[(Cloudflare Worker + D1)]
+  W --> P[Painel do RH]
+```
+
+## 🏗️ Arquitetura
+| Camada | Tecnologia | Arquivos |
+|---|---|---|
+| Front-end | HTML, CSS, JavaScript puro | `index.html`, `admin.html`, `style.css` |
+| Back-end | Cloudflare Workers | `server.js`, `rhserver.js`, `acesso.js` |
+| Banco | Cloudflare D1 (SQLite) | `drizzle/` (migrações) |
+| Documentos | Tesseract.js, PDF.js | `leitura.js`, `scanner.js` |
+| Build | Python | `scripts/` |
+
+## 🚀 Como rodar
 ```bash
 npm install
 npx wrangler dev
 ```
 O passo a passo de publicação está em [`PUBLICAR.md`](PUBLICAR.md).
 
-> Repositório de portfólio: não contém dados reais de candidatos nem credenciais.
+> ℹ️ Repositório de portfólio: não contém dados reais de candidatos nem credenciais.
+
+---
+
+<div align="center">
+
+Feito por **[Heleonora Machado](https://github.com/HMach4do)**
+
+</div>
