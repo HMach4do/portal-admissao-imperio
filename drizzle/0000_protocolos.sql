@@ -1,1 +1,0 @@
-CREATE TABLE protocolos (usuario TEXT PRIMARY KEY NOT NULL, numero TEXT UNIQUE NOT NULL, criado TEXT NOT NULL);
